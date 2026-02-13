@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Water Gun - Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated background circles */
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 20s infinite;
+        }
+
+        .bg-circle:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .bg-circle:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            bottom: -50px;
+            right: -50px;
+            animation-delay: 5s;
+        }
+
+        .bg-circle:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            top: 50%;
+            right: 10%;
+            animation-delay: 10s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+            }
+            25% {
+                transform: translateY(-50px) translateX(50px);
+            }
+            50% {
+                transform: translateY(-100px) translateX(-50px);
+            }
+            75% {
+                transform: translateY(-50px) translateX(-100px);
+            }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .choices {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .choice-btn {
+            flex: 1;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .choice-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .choice-btn.selected {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .choice-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .choice-name {
+            color: white;
+            font-size: 1.1em;
+            font-weight: 600;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-area {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result-area.hidden {
+            display: none;
+        }
+
+        .choices-display {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .player-choice {
+            text-align: center;
+        }
+
+        .vs-text {
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .choice-display-icon {
+            font-size: 4em;
+            margin-bottom: 10px;
+            animation: bounceIn 0.5s ease;
+        }
+
+        .choice-display-name {
+            color: white;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result-text {
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-text.win {
+            color: #4ade80;
+        }
+
+        .result-text.lose {
+            color: #f87171;
+        }
+
+        .result-text.draw {
+            color: #fbbf24;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .play-again-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .play-again-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .play-again-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .reset-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 30px;
+            font-size: 1em;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .choices {
+                flex-direction: column;
+            }
+
+            .choice-icon {
+                font-size: 2.5em;
+            }
+
+            .choice-display-icon {
+                font-size: 3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-circle"></div>
+    <div class="bg-circle"></div>
+    <div class="bg-circle"></div>
+
+    <div class="container">
+        <h1>🎮 Snake Water Gun</h1>
+        <p class="subtitle">Choose your weapon wisely!</p>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">You</div>
+                <div class="score-value" id="playerScore">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Draws</div>
+                <div class="score-value" id="drawScore">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Computer</div>
+                <div class="score-value" id="computerScore">0</div>
+            </div>
+        </div>
+
+        <div class="choices" id="choicesArea">
+            <div class="choice-btn" data-choice="s">
+                <span class="choice-icon">🐍</span>
+                <span class="choice-name">Snake</span>
+            </div>
+            <div class="choice-btn" data-choice="w">
+                <span class="choice-icon">💧</span>
+                <span class="choice-name">Water</span>
+            </div>
+            <div class="choice-btn" data-choice="g">
+                <span class="choice-icon">🔫</span>
+                <span class="choice-name">Gun</span>
+            </div>
+        </div>
+
+        <div class="result-area hidden" id="resultArea">
+            <div class="choices-display">
+                <div class="player-choice">
+                    <div class="choice-display-icon" id="playerIcon"></div>
+                    <div class="choice-display-name" id="playerName"></div>
+                </div>
+                <div class="vs-text">VS</div>
+                <div class="player-choice">
+                    <div class="choice-display-icon" id="computerIcon"></div>
+                    <div class="choice-display-name" id="computerName"></div>
+                </div>
+            </div>
+            <div class="result-text" id="resultText"></div>
+            <br>
+            <button class="play-again-btn" onclick="playAgain()">Play Again</button>
+        </div>
+
+        <button class="reset-btn" onclick="resetScores()">Reset Scores</button>
+    </div>
+
+    <script>
+        const youdic = {"s": 1, "w": -1, "g": 0};
+        const reversedic = {1: "Snake", "-1": "Water", 0: "Gun"};
+        const iconMap = {"s": "🐍", "w": "💧", "g": "🔫"};
+        
+        let playerScore = 0;
+        let computerScore = 0;
+        let drawScore = 0;
+
+        // Load scores from localStorage
+        function loadScores() {
+            playerScore = parseInt(localStorage.getItem('playerScore')) || 0;
+            computerScore = parseInt(localStorage.getItem('computerScore')) || 0;
+            drawScore = parseInt(localStorage.getItem('drawScore')) || 0;
+            updateScoreDisplay();
+        }
+
+        // Save scores to localStorage
+        function saveScores() {
+            localStorage.setItem('playerScore', playerScore);
+            localStorage.setItem('computerScore', computerScore);
+            localStorage.setItem('drawScore', drawScore);
+        }
+
+        // Update score display
+        function updateScoreDisplay() {
+            document.getElementById('playerScore').textContent = playerScore;
+            document.getElementById('computerScore').textContent = computerScore;
+            document.getElementById('drawScore').textContent = drawScore;
+        }
+
+        // Add click event to all choice buttons
+        document.querySelectorAll('.choice-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const choice = this.dataset.choice;
+                playGame(choice);
+            });
+        });
+
+        function playGame(youstr) {
+            // Computer makes random choice
+            const choices = [-1, 0, 1];
+            const computer = choices[Math.floor(Math.random() * choices.length)];
+            const you = youdic[youstr];
+
+            // Display choices
+            document.getElementById('playerIcon').textContent = iconMap[youstr];
+            document.getElementById('playerName').textContent = reversedic[you];
+            document.getElementById('computerIcon').textContent = iconMap[Object.keys(youdic).find(key => youdic[key] === computer)];
+            document.getElementById('computerName').textContent = reversedic[computer];
+
+            // Determine result
+            let resultText = '';
+            let resultClass = '';
+
+            if (computer === you) {
+                resultText = "It's a Draw! 🤝";
+                resultClass = 'draw';
+                drawScore++;
+            } else {
+                if ((computer === -1 && you === 1) || 
+                    (computer === 1 && you === 0) || 
+                    (computer === 0 && you === -1)) {
+                    resultText = "You Win! 🎉";
+                    resultClass = 'win';
+                    playerScore++;
+                } else {
+                    resultText = "You Lose! 😢";
+                    resultClass = 'lose';
+                    computerScore++;
+                }
+            }
+
+            // Update score display
+            updateScoreDisplay();
+            saveScores();
+
+            // Show result
+            const resultTextEl = document.getElementById('resultText');
+            resultTextEl.textContent = resultText;
+            resultTextEl.className = 'result-text ' + resultClass;
+
+            // Hide choices, show result
+            document.getElementById('choicesArea').style.display = 'none';
+            document.getElementById('resultArea').classList.remove('hidden');
+        }
+
+        function playAgain() {
+            document.getElementById('choicesArea').style.display = 'flex';
+            document.getElementById('resultArea').classList.add('hidden');
+        }
+
+        function resetScores() {
+            if (confirm('Are you sure you want to reset all scores?')) {
+                playerScore = 0;
+                computerScore = 0;
+                drawScore = 0;
+                updateScoreDisplay();
+                saveScores();
+            }
+        }
+
+        // Load scores on page load
+        loadScores();
+    </script>
+</body>
+</html>
